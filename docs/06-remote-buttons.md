@@ -1,7 +1,7 @@
 # 6. Remote buttons (TV Buttons)
 
 After step 5, YouTube, Prime Video, Netflix, the gear and the TCL button do nothing, and Stan, Disney+ and the colour
-buttons were never useful. **TV Buttons** (`apks/tv-buttons-2.2.apk`, source in [`tv-buttons/`](../tv-buttons/))
+buttons were never useful. **TV Buttons** (`apks/tv-buttons-2.3.apk`, source in [`tv-buttons/`](../tv-buttons/))
 gives them all a job **without breaking held volume**.
 
 ## Why this needed its own app
@@ -41,7 +41,7 @@ changed without root. A tap is one step.
 
 | Button | keyCode | Does | Why it needs mapping |
 |---|---|---|---|
-| Disney+ | `4141` | PlayStation 5 (`…TvPassThroughService/HW18`, HDMI 4) | unused (we uninstalled Disney+) |
+| Disney+ | `4141` | PlayStation 5 (`…TvPassThroughService/HW15`, HDMI 1) | unused (we uninstalled Disney+) |
 | Stan | `4136` | camera recorder screen (`…/HW16`, HDMI 2) | Stan disabled |
 | YouTube | `KEYCODE_BUTTON_3` | YouTube | Google TV's home handled it |
 | Prime Video | `4099` | Prime Video | same |
@@ -64,7 +64,7 @@ buttons and accept YouTube's controls.
 ## Install and enable
 
 ```powershell
-tools\venv\Scripts\python.exe -I tools\b64push.py ..\tcl-tv-kit\apks\tv-buttons-2.2.apk /data/local/tmp/tvbuttons.apk
+tools\venv\Scripts\python.exe -I tools\b64push.py ..\tcl-tv-kit\apks\tv-buttons-2.3.apk /data/local/tmp/tvbuttons.apk
 tools\venv\Scripts\python.exe -I tools\tv.py "pm install -r /data/local/tmp/tvbuttons.apk; rm -f /data/local/tmp/tvbuttons.apk"
 # let TCL start it at boot (without write-settings the grant is lost at the next restart):
 tools\venv\Scripts\python.exe -I tools\tv.py "cmd appops set local.tvbuttons AUTO_START allow; cmd appops set local.tvbuttons APP_AUTO_START allow; appops write-settings"

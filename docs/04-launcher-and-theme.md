@@ -75,12 +75,12 @@ Edit a copy, `..\tcl-tv-kit\theme\config.json` (or copy the folder first):
    ```json
    "app_labels":     ["com.tcl.tv=TCL Channel", "com.tcl.suspension=PlayStation 5", "com.tcl.dashboard=Cameras"],
    "app_banners":    ["com.tcl.suspension=banner_console", "com.tcl.dashboard=banner_cameras"],
-   "launch_actions": ["com.tcl.suspension=input:com.tcl.tvinput/.TvPassThroughService/HW18",
+   "launch_actions": ["com.tcl.suspension=input:com.tcl.tvinput/.TvPassThroughService/HW15",
                       "com.tcl.dashboard=input:com.tcl.tvinput/.TvPassThroughService/HW16",
                       "com.tcl.tv=input:com.tcl.channelplus/com.tcl.iptv.service.InputService"]
    ```
 
-   On ours, `HW15`…`HW18` are HDMI 1…4 (PS5 on HDMI 4 = `HW18`, cameras on HDMI 2 = `HW16`). Find yours in the
+   On ours, `HW15`…`HW18` are HDMI 1…4 (PS5 on HDMI 1 = `HW15`, cameras on HDMI 2 = `HW16`). Find yours in the
    backup's `tv-inputs.txt` (each `…TvPassThroughService/HWnn` with its HDMI port), then press the tile to confirm.
    No console or cameras? Remove that tile's three lines and add its package to `hidden_apps`.
 4. **TCL Channel tile:** `com.tcl.tv` alone resumes *whichever input was used last* (it opened the cameras for

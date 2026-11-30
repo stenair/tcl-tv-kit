@@ -7,7 +7,7 @@
     <string name="live_tv_package" translatable="false">com.tcl.tv</string>
 
     <!-- Button -> action, one per line: "<keyCode>=<target>". These are the BUILT-IN mappings (one TCL 75C755 with a
-         PS5 on HDMI 4 and cameras on HDMI 2). A file pushed to the TV replaces them without a rebuild:
+         PS5 on HDMI 1 and cameras on HDMI 2). A file pushed to the TV replaces them without a rebuild:
            /sdcard/Android/data/local.tvbuttons/files/mappings.txt   (same format; see mappings.example.txt)
          keyCode as TCL's window manager logs it: a number for vendor keys (TCL's app buttons), the KEYCODE_ name for
          known ones (KEYCODE_PROG_RED). Targets:
@@ -25,7 +25,7 @@
          for TCL's old home (com.tcl.waterfall.overseas), which is disabled, so only this mapping acts on it. TCL
          Channel is an input of its own: opening com.tcl.tv would resume whichever input was last used. -->
     <string-array name="mappings" translatable="false">
-        <item>4141=input:com.tcl.tvinput/.TvPassThroughService/HW18</item> <!-- Disney+ -> PlayStation 5 (HDMI 4) -->
+        <item>4141=input:com.tcl.tvinput/.TvPassThroughService/HW15</item> <!-- Disney+ -> PlayStation 5 (HDMI 1) -->
         <item>4136=input:com.tcl.tvinput/.TvPassThroughService/HW16</item> <!-- Stan -> Cameras (HDMI 2) -->
         <item>KEYCODE_BUTTON_3=com.google.android.youtube.tv</item> <!-- YouTube -->
         <item>4099=com.amazon.amazonvideo.livingroom</item> <!-- Prime Video -->

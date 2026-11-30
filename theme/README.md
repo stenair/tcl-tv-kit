@@ -30,7 +30,7 @@ powershell -ExecutionPolicy Bypass -File tools\theme.ps1 -TvHost $env:TV_HOST -R
 | `hidden_apps` | regional apps not used, Settings, Play Store, `local.tvbuttons` | kept off Home, still in the App Library (TV Buttons' setup screen lives there) |
 | `app_labels` | `com.tcl.tv=TCL Channel`, `com.tcl.suspension=PlayStation 5`, `com.tcl.dashboard=Cameras` | names for the three input tiles |
 | `app_banners` | `com.tcl.suspension=banner_console`, `com.tcl.dashboard=banner_cameras` | our patch's artwork for them |
-| `launch_actions` | PS5 → `…/HW18` (HDMI 4), Cameras → `…/HW16` (HDMI 2), TCL Channel → its input | one press switches input. **Check the HW IDs on your TV** |
+| `launch_actions` | PS5 → `…/HW15` (HDMI 1), Cameras → `…/HW16` (HDMI 2), TCL Channel → its input | one press switches input. **Check the HW IDs on your TV** |
 | `live_tv_package` | `com.tcl.tv` | the only app that plays HDMI/TV inputs here |
 | `inputs_connected_only` | `true` | the Inputs pill lists only connected devices |
 | `wifi_status_color`, `wifi_status_warnings` | `true`, `true` | the Wi-Fi pill turns orange/red when the internet or Wi-Fi is down |

@@ -59,7 +59,7 @@
     "com.tcl.dashboard=banner_cameras"
   ],
   "launch_actions": [
-    "com.tcl.suspension=input:com.tcl.tvinput/.TvPassThroughService/HW18",
+    "com.tcl.suspension=input:com.tcl.tvinput/.TvPassThroughService/HW15",
     "com.tcl.dashboard=input:com.tcl.tvinput/.TvPassThroughService/HW16",
     "com.tcl.tv=input:com.tcl.channelplus/com.tcl.iptv.service.InputService"
   ],

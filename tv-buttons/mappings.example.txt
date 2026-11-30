@@ -23,7 +23,7 @@
 #   cameras_ready            switch "Keep cameras ready" (instant camera opening) on/off, with a small notice
 #
 # ---- The 75C755 set-up this kit was built on (= the built-in list) --------------------------------------------
-4141=input:com.tcl.tvinput/.TvPassThroughService/HW18          # Disney+ button -> PlayStation 5 on HDMI 4
+4141=input:com.tcl.tvinput/.TvPassThroughService/HW15          # Disney+ button -> PlayStation 5 on HDMI 1
 4136=input:com.tcl.tvinput/.TvPassThroughService/HW16          # Stan button    -> camera recorder on HDMI 2
 KEYCODE_BUTTON_3=com.google.android.youtube.tv                 # YouTube button (Google TV's home handled it)
 4099=com.amazon.amazonvideo.livingroom                         # Prime Video button (same)

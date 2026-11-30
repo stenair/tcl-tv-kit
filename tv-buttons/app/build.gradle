@@ -21,8 +21,9 @@ android {
         // number of cameras (camera:n toggles, camera:a,b,c steps through); setup screen lists every mapped camera.
         // 12 (2.2): the overlay shows the camera's still JPEG at once while the live stream connects, and keeps the
         // likely next camera warm while it is open, so switching is instant.
-        versionCode 12
-        versionName '2.2'
+        // 13 (2.3): the PS5 moved from HDMI 4 to HDMI 1, so Disney+ switches to HW15.
+        versionCode 13
+        versionName '2.3'
     }
 
     buildTypes {
