@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MissingLeanbackLauncher ignored on purpose: page 2 is opened by the launcher, not listed among the apps. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="MissingLeanbackLauncher">
+
+    <!-- Only apps signed with the same key (the launcher built on this PC) may read the provider or start the resume
+         screen. -->
+    <permission
+        android:name="local.tvcontinue.permission.READ"
+        android:label="@string/permission_label"
+        android:protectionLevel="signature" />
+
+    <!-- What apps publish to the TV (Watch Next and their own lists). A runtime permission: granted once from the PC
+         with `pm grant local.tvcontinue android.permission.READ_TV_LISTINGS`. -->
+    <uses-permission android:name="android.permission.READ_TV_LISTINGS" />
+    <!-- Posters only: the https artwork addresses the apps themselves published. Nothing else goes online. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
+    <!-- Android 11+ hides other apps unless this app says which it opens: their names, icons and launch intents. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:icon="@drawable/icon"
+        android:label="@string/app_name"
+        android:supportsRtl="true">
+
+        <!-- Page 2. No launcher entry on purpose: it doesn't appear on Home or in the App Library. The launcher opens
+             it (Down from the bottom row); from the PC: am start -n local.tvcontinue/.BrowseActivity -->
+        <activity
+            android:name=".BrowseActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|uiMode"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:theme="@style/BrowseTheme" />
+
+        <!-- "Resume <title>" from the launcher's tile menu: opens one Continue entry without showing a screen. -->
+        <activity
+            android:name=".ResumeActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:permission="local.tvcontinue.permission.READ"
+            android:theme="@android:style/Theme.NoDisplay" />
+
+        <!-- The newest Continue entry per app, for the launcher's line under the app name. -->
+        <provider
+            android:name=".ContinueProvider"
+            android:authorities="local.tvcontinue"
+            android:exported="true"
+            android:readPermission="local.tvcontinue.permission.READ"
+            android:writePermission="local.tvcontinue.permission.READ" />
+    </application>
+</manifest>

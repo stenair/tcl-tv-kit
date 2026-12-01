@@ -35,6 +35,7 @@ powershell -ExecutionPolicy Bypass -File tools\theme.ps1 -TvHost $env:TV_HOST -R
 | `inputs_connected_only` | `true` | the Inputs pill lists only connected devices |
 | `wifi_status_color`, `wifi_status_warnings` | `true`, `true` | the Wi-Fi pill turns orange/red when the internet or Wi-Fi is down |
 | `clock_format` | `system` | follows the TV's 12/24-hour setting |
+| `continue_page`, `continue_glance` | `true`, `true` | page 2 (Continue watching and For you) on Down from the bottom row, the progress line under a favourite's name, and Resume in the tile menu ([docs/10](../docs/10-continue-watching.md); our patch 0003, and the Continue app must be installed). `false` turns either off |
 
 ## On the TV
 

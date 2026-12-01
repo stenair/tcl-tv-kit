@@ -91,6 +91,29 @@ most of it cost time to find out.
   included; it ignores TCL's vendor codes (≥ 4000). Only key filtering could hide a key from the app (and it breaks
   held volume), and TCL's key layout files are read-only.
 
+### Continue watching (docs/10)
+
+- **Reading other apps' rows:**
+  - `READ_TV_LISTINGS` is a runtime permission a sideloaded app can be granted (`pm grant`). With it, a query
+    returns every row an app published as searchable.
+  - The shell doesn't hold it, so `content query --uri content://android.media.tv/watch_next_program` prints "No
+    result found" whatever is there. Read it from an app.
+  - In Java it's not in the public `Manifest.permission` (it's a system API constant): use the string.
+- **Who publishes what** is in docs/10's table. Netflix's recommendation list and 9Now's list need the system's own
+  home:
+  - Only it may set a list's "browsable" flag (`ACCESS_ALL_EPG_DATA`, signature/privileged; the shell lacks it too).
+  - 9Now fills its list only when it's browsable; Netflix doesn't create one without Google TV's home.
+- **`dumpsys dbinfo com.android.providers.tv`** shows which tables apps wrote recently, without any permission. It's
+  a quick read-only check that apps still publish.
+- **YouTube thumbnails:**
+  - `maxresdefault`, `sddefault_custom_*` and similar don't exist for every video (HTTP 404).
+  - `https://i.ytimg.com/vi/<id>/hqdefault.jpg` always does.
+- **Netflix** prints its N into every artwork; leave it, since trimming it off crops the picture off-centre.
+- **Netflix's links** are plain web links: start them pinned to `com.netflix.ninja`, or Android shows the "Open with"
+  chooser.
+- **Focus moving up into a nested row:** Android picks that row's *last* visible card (`ViewGroup` searches its
+  children backwards for `FOCUS_UP`). Handle Up/Down yourself if columns should line up.
+
 ## Dead ends (so you don't repeat them)
 
 | Tried | Result |
@@ -120,6 +143,11 @@ most of it cost time to find out.
 - Git Bash rewrites `/data/…` paths → `MSYS_NO_PATHCONV=1`.
 - `pkill -f '<pattern>'` inside a `tv.py` command kills its own shell (its command line contains the pattern) → use
   a bracket trick, `pkill -f 'logca[t]'`.
+- **Checking focus without a screenshot:**
+  - Run `uiautomator dump`, cut everything before `focused="true"` with `sed`, then `grep -oE 'text="[^"]+"'`.
+  - The TV's grep (toybox) refuses repeat counts above 255 (`.\{0,3000\}`).
+- **Inline Python in Git Bash heredocs can turn `..\t…` into a TAB.** Write files containing backslashes with an
+  editor, not through the shell.
 - `setsid nohup sh -c '…' >/dev/null 2>&1 </dev/null & sleep 2` keeps a TV-side job running after `tv.py`
   disconnects. **Both halves matter:** without `setsid` the job dies with the connection (`(sleep 1; reboot) &`
   never rebooted), and without the `sleep 2` the shell ends before `setsid` has detached it, so nothing runs
@@ -144,5 +172,7 @@ most of it cost time to find out.
 | Camera open time | cold ~3 s (connect ~1 s + keyframe ~2 s); ready 0.1–0.2 s; switch 0.02–0.05 s |
 | Launcher benchmark, ready off vs on | key p50 103 vs 105 ms; jank 5.1 vs 5.3%; app cold start p50 528 vs 574 ms |
 | `com.tcl.interactive` on vs off | ~0.2% vs ~1.2% of a core; 0 vs ~150 log lines a second |
-| Launcher APK | 590,965 bytes (upstream gate 589,824) |
+| Launcher APK | 594,045 bytes with patch 0003 (590,965 before it; upstream gate 589,824) |
+| Continue page 2 open | 0.16–0.18 s warm, 0.3–0.4 s from stopped (~0.9 s the very first time); ~53 MB while open; no CPU when closed |
+| Continue APK | 238,159 bytes (the Outfit font is about half of it) |
 | TV Buttons APK | ~467 KB (Media3, trimmed by R8) |

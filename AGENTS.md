@@ -12,7 +12,7 @@ with how to check it.
 
 0. **Verify the versions first.** This kit was built for one TV: TCL 75C755, firmware
    `tcl9618-user 14 UTT2.250416.001 AU02` (Android 14, security patch 2025-12-05), CleanYourTV `04aec4b7` + launcher
-   3.3, TV Buttons 2.3 (full table in `README.md`). Before any change, run `docs/01`'s comparison and show the owner
+   3.3 (three patches), TV Buttons 2.3, Continue 1.0 (optional; full table in `README.md`). Before any change, run `docs/01`'s comparison and show the owner
    what matches and what differs. **Where anything differs, don't apply that step from the kit as written:**
    re-verify its facts on this TV (package present and doing the same thing, the button's real code, the input's real
    ID, the TCL service present), adapt, and tell the owner. After a firmware update, re-check the same way.
@@ -66,6 +66,12 @@ with how to check it.
   inside a `tv.py` command matches its own command line and kills itself: use `pkill -f 'logca[t]'`.
 - **Guest Wi-Fi isolates the TV** from wired devices (camera recorders) even with the same address range: the TV
   must be on the main network for the camera overlay.
+- **Continue (optional, docs/10):**
+  - Install Continue **before** the launcher, or update the launcher again afterwards: the launcher only gets
+    Continue's signature permission when it's installed while Continue is present.
+  - Grant `READ_TV_LISTINGS` with `pm grant`.
+  - The shell can't read other apps' TV-provider rows, so test from the app itself, not with `content query`.
+  - Never put titles from the owner's viewing into commits or docs.
 - **The TV's IP changes after standby** (DHCP). Find it by MAC (`Get-NetNeighbor -LinkLayerAddress …`) or in the
   router app; suggest a DHCP reservation.
 

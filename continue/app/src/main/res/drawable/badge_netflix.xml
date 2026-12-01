@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Netflix's ribbon "N": two darker uprights and the bright diagonal over them. Tight bounds, so it lines up with
+     the text beside it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="12dp"
+    android:height="21dp"
+    android:viewportWidth="12"
+    android:viewportHeight="21">
+    <group
+        android:translateX="-5.9"
+        android:translateY="-1.8">
+        <path
+            android:fillColor="#FFB1060F"
+            android:pathData="M6.2,2h3.7v20.6l-3.7,-0.6z" />
+        <path
+            android:fillColor="#FFB1060F"
+            android:pathData="M14.1,2h3.7v19.9l-3.7,0.6z" />
+        <path
+            android:fillColor="#FFE50914"
+            android:pathData="M6.2,2h3.7l7.9,19.9l-3.7,0.6z" />
+    </group>
+</vector>

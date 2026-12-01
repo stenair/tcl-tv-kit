@@ -9,6 +9,8 @@
   "columns": 4,
   "rows_below_dock": 1,
   "half_grid": true,
+  "continue_page": true,
+  "continue_glance": true,
 
   "background_color": "#0B0D10",
   "cinematic_home": true,

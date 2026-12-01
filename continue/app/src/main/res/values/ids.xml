@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Which poster an ImageView is waiting for, so a late download never lands on a recycled card. -->
+    <item name="poster_key" type="id" />
+</resources>

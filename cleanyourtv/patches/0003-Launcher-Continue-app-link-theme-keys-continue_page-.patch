@@ -1,0 +1,503 @@
+From 7d7d52ee1e3282d75dc78a37c33310740898e4eb Mon Sep 17 00:00:00 2001
+From: Stefan Nair <stefan.nair97@gmail.com>
+Date: Tue, 1 Dec 2026 16:14:52 +0800
+Subject: [PATCH] Launcher: Continue app link, theme keys continue_page and
+ continue_glance (local TCL 75C755 setup)
+
+Links Home to the separate Continue app (local.tvcontinue, tcl-tv-kit/continue), which reads what streaming
+apps publish to the TV and shows it with artwork as a second page. The launcher stays offline and only asks the
+app's signature-protected provider for a few lines of text when Home resumes. continue_page: Down from the last
+row opens the page, with a "CONTINUE WATCHING" hint that shows only on that row. continue_glance: the cinematic
+shelf's line shows the focused dock app's newest entry with a progress bar, and the tile menu offers Resume.
+Both are off by default, need the app installed, and switch off for the session on any failure. 314 unit tests
+pass; tried on a TCL 75C755, Google TV 14 (UTT2.250416.001 AU02).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ launcher/app/src/main/AndroidManifest.xml     |   5 +
+ .../main/java/com/gathin/tvhome/Config.java   |  11 ++
+ .../com/gathin/tvhome/ContinueWatching.java   | 180 ++++++++++++++++++
+ .../java/com/gathin/tvhome/MainActivity.java  | 128 +++++++++++++
+ .../main/res/drawable/continue_chevron.xml    |  14 ++
+ launcher/app/src/main/res/values/strings.xml  |   3 +
+ 6 files changed, 341 insertions(+)
+ create mode 100644 launcher/app/src/main/java/com/gathin/tvhome/ContinueWatching.java
+ create mode 100644 launcher/app/src/main/res/drawable/continue_chevron.xml
+
+diff --git a/launcher/app/src/main/AndroidManifest.xml b/launcher/app/src/main/AndroidManifest.xml
+index ca18afa9..50fe7d28 100644
+--- a/launcher/app/src/main/AndroidManifest.xml
++++ b/launcher/app/src/main/AndroidManifest.xml
+@@ -7,6 +7,9 @@
+     <uses-feature android:name="android.hardware.wifi" android:required="false" />
+     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+ 
++    <!-- Local change (TCL 75C755 setup): read the separate Continue app's provider (ContinueWatching). Declared by
++         that app at signature level, so only a launcher built with the same key gets it; nothing else changes. -->
++    <uses-permission android:name="local.tvcontinue.permission.READ" />
+     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+     <!-- Needed since Android 10 to read the Wi-Fi network name for the network pill. Never requested at
+@@ -64,6 +67,8 @@
+              Fire TV: the real settings menu lives in the stock launcher (see settings_fallback_components). -->
+         <package android:name="com.xiaomi.mitv.settings" />
+         <package android:name="com.tcl.settings" />
++        <!-- Local change (TCL 75C755 setup): the Continue app's page, resume screen and provider (ContinueWatching). -->
++        <package android:name="local.tvcontinue" />
+         <package android:name="com.amazon.tv.launcher" />
+         <!-- Coocaa OS sources for the Inputs menu (coocaa_sources); see CoocaaSources. -->
+         <provider android:authorities="com.skyworth.tv.provider" />
+diff --git a/launcher/app/src/main/java/com/gathin/tvhome/Config.java b/launcher/app/src/main/java/com/gathin/tvhome/Config.java
+index 0f88dd34..c4380086 100644
+--- a/launcher/app/src/main/java/com/gathin/tvhome/Config.java
++++ b/launcher/app/src/main/java/com/gathin/tvhome/Config.java
+@@ -125,6 +125,12 @@ final class Config {
+     /** Local change (TCL 75C755 setup), config.xml half_grid: the rows under the dock hold twice as many tiles at
+      *  about half the size, so more apps fit on the first screen. Only with the dock as its own row, not single_row. */
+     boolean halfGrid;
++    /** Local change (TCL 75C755 setup), theme only: Down from the last row opens the separate Continue app's page
++     *  (ContinueWatching), when that app is installed. */
++    boolean continuePage;
++    /** Local change (TCL 75C755 setup), theme only: the cinematic shelf's line shows the focused app's newest
++     *  Continue entry with a progress bar, and the tile menu offers Resume (ContinueWatching). */
++    boolean continueGlance;
+     /** Reorder button in the top bar (config.xml reorder_button); the Settings long-press menu offers it either way. */
+     final boolean reorderButton;
+     /** Show the Wi-Fi/Ethernet pill in the top bar (config.xml, show_network_pill). */
+@@ -483,6 +489,7 @@ final class Config {
+         int wifiLabelWidth = res.getInteger(R.integer.wifi_label_width);
+         boolean alwaysShowNames = res.getBoolean(R.bool.always_show_names);
+         boolean halfGrid = res.getBoolean(R.bool.half_grid);
++        boolean continuePage = false, continueGlance = false;
+         boolean wallpaperTrueColor = res.getBoolean(R.bool.wallpaper_true_color);
+         boolean focusOvershoot = res.getBoolean(R.bool.focus_overshoot);
+         boolean wallpaperCaptions = res.getBoolean(R.bool.wallpaper_captions);
+@@ -598,6 +605,8 @@ final class Config {
+             wifiLabelWidth = integer(json, "wifi_label_width", wifiLabelWidth, 0, 300);
+             alwaysShowNames = bool(json, "always_show_names", alwaysShowNames);
+             halfGrid = bool(json, "half_grid", halfGrid);
++            continuePage = bool(json, "continue_page", continuePage);
++            continueGlance = bool(json, "continue_glance", continueGlance);
+             wallpaperTrueColor = bool(json, "wallpaper_true_color", wallpaperTrueColor);
+             focusOvershoot = bool(json, "focus_overshoot", focusOvershoot);
+             wallpaperCaptions = bool(json, "wallpaper_captions", wallpaperCaptions);
+@@ -722,6 +731,8 @@ final class Config {
+                 dateBelowClock, vpnPill, locale, powerOnHomeAlways, inputsConnectedOnly, inputsCecStateOnly,
+                 Math.max(0, Math.min(600, openOnStartNetworkWait)), openOnStartOnWake, iconOnlyVpn, clockFormat, backOpensClock, glowSnap);
+         built.halfGrid = halfGrid && dockRow && !singleRow;
++        built.continuePage = continuePage;
++        built.continueGlance = continueGlance;
+         return built;
+     }
+ 
+diff --git a/launcher/app/src/main/java/com/gathin/tvhome/ContinueWatching.java b/launcher/app/src/main/java/com/gathin/tvhome/ContinueWatching.java
+new file mode 100644
+index 00000000..f1043642
+--- /dev/null
++++ b/launcher/app/src/main/java/com/gathin/tvhome/ContinueWatching.java
+@@ -0,0 +1,180 @@
++package com.gathin.tvhome;
++
++import android.app.Activity;
++import android.content.ComponentName;
++import android.content.Context;
++import android.content.Intent;
++import android.content.pm.PackageManager;
++import android.database.Cursor;
++import android.graphics.Canvas;
++import android.graphics.Paint;
++import android.graphics.RectF;
++import android.net.Uri;
++import android.os.Handler;
++import android.os.Looper;
++import android.text.TextUtils;
++import android.util.AttributeSet;
++import android.util.Log;
++import android.view.View;
++
++import java.util.Collections;
++import java.util.HashMap;
++import java.util.List;
++import java.util.Map;
++import java.util.concurrent.ExecutorService;
++import java.util.concurrent.Executors;
++
++/**
++ * Local change (TCL 75C755 setup): the link to the separate "Continue" app ({@code local.tvcontinue}, built from
++ * tcl-tv-kit/continue), which reads what streaming apps publish to the TV and shows it, with artwork, as a second page
++ * of Home. The launcher itself stays offline. It only:
++ * <ul>
++ * <li>opens that page on Down from the last row (theme {@code continue_page});</li>
++ * <li>shows the focused dock app's newest Continue entry on the cinematic shelf's line, with a progress bar, and
++ * offers "Resume &lt;title&gt;" in the tile menu (theme {@code continue_glance});</li>
++ * </ul>
++ * asking the app's provider (signature-protected, same key) for a few lines of text when Home resumes, off the main
++ * thread. Both are off unless a theme turns them on and the app is installed. The first failure of any kind switches
++ * the link off for the rest of the session, as {@link CardFeature} does for cards, so Home keeps working as before.
++ */
++final class ContinueWatching {
++    static final String PKG = "local.tvcontinue";
++    private static final Uri URI = Uri.parse("content://local.tvcontinue/continue");
++    private static final String TAG = "TvHomeContinue";
++    private static final Handler MAIN = new Handler(Looper.getMainLooper());
++
++    /** One app's newest Continue entry, as the Continue app words it. */
++    static final class Entry {
++        final String pkg, title, line, key;
++        /** 0 to 1, or below 0 when the app gave no progress. */
++        final float progress;
++
++        Entry(String pkg, String title, String line, float progress, String key) {
++            this.pkg = pkg;
++            this.title = title == null ? "" : title;
++            this.line = line == null ? "" : line;
++            this.progress = progress;
++            this.key = key;
++        }
++    }
++
++    private static boolean broken;
++    private static volatile Map<String, Entry> entries = Collections.emptyMap();
++    private static ExecutorService worker;
++
++    private ContinueWatching() {
++    }
++
++    static boolean installed(Context c) {
++        try {
++            c.getPackageManager().getPackageInfo(PKG, 0);
++            return true;
++        } catch (PackageManager.NameNotFoundException e) {
++            return false;
++        } catch (RuntimeException e) {
++            fail(e);
++            return false;
++        }
++    }
++
++    /** Down from the last row: the page, with the apps in Home's order for its rail. False if it couldn't open. */
++    static boolean openPage(Activity a, List<String> order) {
++        if (broken) return false;
++        try {
++            a.startActivity(new Intent()
++                    .setComponent(new ComponentName(PKG, PKG + ".BrowseActivity"))
++                    .putExtra(PKG + ".extra.APPS", order.toArray(new String[0]))
++                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
++            return true;
++        } catch (RuntimeException e) {
++            fail(e);
++            return false;
++        }
++    }
++
++    /** "Resume <title>" from the tile menu: the Continue app opens that entry in its own app. */
++    static void resume(Activity a, Entry e) {
++        try {
++            a.startActivity(new Intent()
++                    .setComponent(new ComponentName(PKG, PKG + ".ResumeActivity"))
++                    .putExtra("key", e.key)
++                    .putExtra("package", e.pkg)
++                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
++        } catch (RuntimeException ex) {
++            fail(ex);
++        }
++    }
++
++    /** Reads the newest entry per app off the main thread, then runs {@code done} on it. */
++    static void refresh(Context c, List<String> order, Runnable done) {
++        if (broken) return;
++        Context app = c.getApplicationContext();
++        Uri uri = URI.buildUpon().appendQueryParameter("apps", TextUtils.join(",", order)).build();
++        synchronized (ContinueWatching.class) {
++            if (worker == null) worker = Executors.newSingleThreadExecutor();
++        }
++        worker.execute(() -> {
++            Map<String, Entry> next = new HashMap<>();
++            try (Cursor cur = app.getContentResolver().query(uri, null, null, null, null)) {
++                if (cur != null) {
++                    int pkg = cur.getColumnIndexOrThrow("package"), title = cur.getColumnIndexOrThrow("title"),
++                            line = cur.getColumnIndexOrThrow("line"), progress = cur.getColumnIndexOrThrow("progress"),
++                            key = cur.getColumnIndexOrThrow("key");
++                    while (cur.moveToNext()) {
++                        Entry e = new Entry(cur.getString(pkg), cur.getString(title), cur.getString(line),
++                                cur.getFloat(progress), cur.getString(key));
++                        if (e.pkg != null) next.put(e.pkg, e);
++                    }
++                }
++            } catch (RuntimeException | LinkageError e) {
++                MAIN.post(() -> fail(e));
++                return;
++            }
++            entries = next;
++            MAIN.post(done);
++        });
++    }
++
++    /** The app's newest Continue entry, or null. */
++    static Entry get(String pkg) {
++        return broken || pkg == null ? null : entries.get(pkg);
++    }
++
++    static void fail(Throwable t) {
++        if (!broken) Log.w(TAG, "Continue link switched off for this session: " + t);
++        broken = true;
++        entries = Collections.emptyMap();
++    }
++
++    /** The thin progress bar under the shelf's line: a faint track and a white fill. */
++    static final class Bar extends View {
++        private final Paint track = new Paint(Paint.ANTI_ALIAS_FLAG);
++        private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
++        private final RectF r = new RectF();
++        private float fraction;
++
++        Bar(Context c) {
++            this(c, null);
++        }
++
++        Bar(Context c, AttributeSet a) {
++            super(c, a);
++            track.setColor(0x47FFFFFF);
++            fill.setColor(0xFFFFFFFF);
++        }
++
++        void setFraction(float f) {
++            fraction = Math.max(0f, Math.min(1f, f));
++            invalidate();
++        }
++
++        @Override
++        protected void onDraw(Canvas canvas) {
++            float h = getHeight(), radius = h / 2f;
++            r.set(0, 0, getWidth(), h);
++            canvas.drawRoundRect(r, radius, radius, track);
++            r.right = Math.max(h, getWidth() * fraction);
++            canvas.drawRoundRect(r, radius, radius, fill);
++        }
++    }
++}
+diff --git a/launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java b/launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java
+index f7dae25f..31bd19ef 100644
+--- a/launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java
++++ b/launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java
+@@ -264,6 +264,13 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+     // Local change (TCL 75C755 setup), half_grid: rows under the dock are 2 * COLUMNS half-size tiles, the dock tiles
+     // span two grid columns each. Row maths for either layout goes through rowStart, above and below.
+     private boolean halfGrid;
++    /** Local change (TCL 75C755 setup): the Continue app link (ContinueWatching); both false unless the theme turns
++     *  them on and the app is installed. */
++    private boolean continuePage, continueGlance;
++    /** "⌄ Continue watching · For you" at the bottom edge, brighter while focus is on the last row. */
++    private TextView continueHint;
++    /** Under the cinematic shelf's line: how far into the focused app's newest Continue entry. */
++    private ContinueWatching.Bar heroProgress;
+     /** The highlight springs past its target (config.xml, focus_overshoot); false goes straight there. */
+     private boolean focusOvershoot;
+     /** Festive skin from the theme (see Festival); applied while it is active today. */
+@@ -540,6 +547,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+         cinematicWhiteFocus = cfg.cinematicWhiteFocus;
+         heroArtAlpha = cfg.cinematicArt / 100f;
+         if (cinematic) setUpCinematicShelf(cfg.cinematicScrim);
++        setUpContinueLink(cfg);
+         // dock_title false: the name above the dock (and the cinematic lines under it) never shows; the glow
+         // still follows the dock.
+         if (!cfg.dockTitle) hero.setVisibility(View.GONE);
+@@ -1131,6 +1139,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+         // Back from an app opened from its tile, focus is still on that tile, so the cinematic "Last opened" line kept
+         // the time from before this launch ("2 days ago" right after opening it). Refresh it.
+         if (cinematic && heroMeta != null && lastFocused >= 0 && lastFocused < adapter.appCount()) updateHeroMeta(lastFocused);
++        refreshContinueLink();
+         // The network and Inputs pills keep their state while Home is in the background, and callbacks update them
+         // when the network or the inputs change, so this refresh only catches anything missed. Its binder calls
+         // (about 7 ms on a TCL C755, most of it WifiManager.getConnectionInfo) would hold up the first frame back
+@@ -1814,6 +1823,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+     public void onTileFocused(int position, View card) {
+         lastFocused = position;
+         lastFocusedKey = adapter.keyAt(position);
++        updateContinueHint(position);
+         // Focus restored before the first layout (cold start): the tile has no size yet, and the glass
+         // would be sized to 2*pad. Run again once the tile is laid out.
+         if (card.getWidth() == 0) {
+@@ -1994,6 +2004,114 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+         if (!cinematic) return;
+         updateHeroMeta(position);
+         updateHeroDots(position);
++        updateContinueGlance(position);
++    }
++
++    // ---- Continue app link (local change, TCL 75C755 setup) --------------------------------------
++
++    /**
++     * continue_page / continue_glance (theme), only when the Continue app is installed: the hint line at the bottom
++     * edge, and the progress bar under the cinematic shelf's line (it keeps its height when hidden, so the shelf
++     * never jumps).
++     */
++    private void setUpContinueLink(Config cfg) {
++        boolean installed = (cfg.continuePage || cfg.continueGlance) && ContinueWatching.installed(this);
++        continuePage = installed && cfg.continuePage && dockRow;
++        continueGlance = installed && cfg.continueGlance && cinematic;
++        if (continueGlance) {
++            heroProgress = new ContinueWatching.Bar(this);
++            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams((int) (220 * density), (int) (3 * density));
++            lp.topMargin = (int) (10 * density);
++            lp.setMarginStart((int) (4 * density));
++            ((LinearLayout) hero).addView(heroProgress, ((LinearLayout) hero).indexOfChild(heroMeta) + 1, lp);
++            heroProgress.setVisibility(View.INVISIBLE);
++        }
++        if (continuePage) {
++            // "⌄  CONTINUE WATCHING  ⌄" in the header date's style (regular, caps, wide tracking, 65% white), with
++            // drawn chevrons rather than font arrows. Hidden until focus reaches the last row, where Down opens the
++            // page; one line, so it fits under a focused bottom-row tile's name.
++            continueHint = new TextView(this);
++            continueHint.setText(R.string.continue_hint);
++            continueHint.setAllCaps(true);
++            continueHint.setLetterSpacing(0.18f);
++            continueHint.setTextColor(0xA6FFFFFF);
++            continueHint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
++            continueHint.setIncludeFontPadding(false);
++            try {
++                continueHint.setTypeface(getResources().getFont(R.font.outfit_regular));
++            } catch (RuntimeException ignored) {
++                // The default typeface is fine for one small line.
++            }
++            Drawable chevron = getDrawable(R.drawable.continue_chevron);
++            if (chevron != null) {
++                chevron.setTint(0xA6FFFFFF);
++                continueHint.setCompoundDrawablesRelativeWithIntrinsicBounds(chevron,
++                        null, chevron.getConstantState().newDrawable().mutate(), null);
++                continueHint.setCompoundDrawablePadding((int) (12 * density));
++            }
++            continueHint.setAlpha(0f);
++            continueHint.setTranslationY(6 * density);
++            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
++                    ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
++            lp.bottomMargin = (int) (8 * density);
++            root.addView(continueHint, lp);
++        }
++    }
++
++    /** Home's apps in Home's order (the dock, then the rows), for the Continue page's rail and the provider. */
++    private List<String> homeOrder() {
++        List<String> order = new ArrayList<>();
++        for (int i = 0; i < adapter.appCount(); i++) {
++            String pkg = adapter.packageAt(i);
++            if (pkg != null && !pkg.equals(getPackageName()) && !order.contains(pkg)) order.add(pkg);
++        }
++        return order;
++    }
++
++    /** On resume: fetch the newest Continue entry per app, then refresh the shelf line for the focused dock app. */
++    private void refreshContinueLink() {
++        if (!continueGlance || adapter == null) return;
++        ContinueWatching.refresh(this, homeOrder(), () -> {
++            if (isDestroyed() || !continueGlance) return;
++            if (lastFocused >= 0 && lastFocused < adapter.appCount() && lastFocused < COLUMNS) {
++                updateHeroMeta(lastFocused);
++                updateContinueGlance(lastFocused);
++            }
++        });
++    }
++
++    /**
++     * The focused dock app's newest Continue entry on the shelf's line ("Show · S1 · E3 · 24 min left", the title in
++     * white) with its progress bar; an app with none keeps "Last opened" and no bar.
++     */
++    private void updateContinueGlance(int position) {
++        if (!continueGlance || heroProgress == null) return;
++        ContinueWatching.Entry e = ContinueWatching.get(adapter.packageAt(position));
++        if (e == null || e.title.isEmpty()) {
++            heroProgress.setVisibility(View.INVISIBLE);
++            return;
++        }
++        String text = e.line.isEmpty() ? e.title : e.title + "  ·  " + e.line;
++        SpannableString line = new SpannableString(text);
++        line.setSpan(new ForegroundColorSpan(0xFFFFFFFF), 0, e.title.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
++        heroMeta.setText(line);
++        heroMeta.setVisibility(View.VISIBLE);
++        if (e.progress >= 0f) {
++            heroProgress.setFraction(e.progress);
++            heroProgress.setVisibility(View.VISIBLE);
++        } else {
++            heroProgress.setVisibility(View.INVISIBLE);
++        }
++    }
++
++    /** The hint shows only while focus is on Home's last row, where Down opens the page: it fades in, rising 6 dp. */
++    private void updateContinueHint(int position) {
++        if (continueHint == null || adapter == null) return;
++        boolean lastRow = rowStart(position) == rowStart(adapter.appCount() - 1);
++        float alpha = lastRow ? 1f : 0f;
++        if (continueHint.getAlpha() == alpha) return;
++        continueHint.animate().alpha(alpha).translationY(lastRow ? 0f : 6 * density)
++                .setDuration(lastRow ? 180 : 120).start();
+     }
+ 
+     // ---- cinematic shelf -------------------------------------------------------------------------
+@@ -2480,6 +2598,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+         } else {
+             if (rowStart(position) == rowStart(count - 1)) {
+                 if (adapter.isLibraryAt(count)) focusLibrary();
++                else if (continuePage) ContinueWatching.openPage(this, homeOrder());
+                 return true;
+             }
+             target = Math.min(below(position), count - 1);
+@@ -3879,6 +3998,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+         View panel = getLayoutInflater().inflate(R.layout.popup_inputs, root, false);
+         LinearLayout rows = panel.findViewById(R.id.rows);
+         PopupWindow popup = glassPopup(panel, (int) (200 * density));
++        ContinueWatching.Entry resume = continueGlance ? ContinueWatching.get(pkg) : null;
++        if (resume != null && !resume.title.isEmpty()) {
++            addSettingsMenuRow(rows, popup, getString(R.string.continue_resume, resume.title),
++                    () -> ContinueWatching.resume(this, resume));
++        }
+         if (dockRow && position < adapter.movableCount()) {
+             boolean inDock = position < COLUMNS;
+             addSettingsMenuRow(rows, popup, inDock ? R.string.tile_replace_in_dock : R.string.tile_add_to_dock,
+@@ -3921,6 +4045,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+     }
+ 
+     private void addSettingsMenuRow(LinearLayout rows, PopupWindow popup, int title, Runnable action) {
++        addSettingsMenuRow(rows, popup, getString(title), action);
++    }
++
++    private void addSettingsMenuRow(LinearLayout rows, PopupWindow popup, CharSequence title, Runnable action) {
+         View row = getLayoutInflater().inflate(R.layout.item_input, rows, false);
+         row.findViewById(R.id.icon).setVisibility(View.GONE);
+         row.findViewById(R.id.dot).setVisibility(View.GONE);
+diff --git a/launcher/app/src/main/res/drawable/continue_chevron.xml b/launcher/app/src/main/res/drawable/continue_chevron.xml
+new file mode 100644
+index 00000000..08541aae
+--- /dev/null
++++ b/launcher/app/src/main/res/drawable/continue_chevron.xml
+@@ -0,0 +1,14 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Local change (TCL 75C755 setup): the drawn chevron either side of the "Continue watching" hint (ContinueWatching). -->
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="12dp"
++    android:height="7dp"
++    android:viewportWidth="12"
++    android:viewportHeight="7">
++    <path
++        android:pathData="M1,1.2L6,5.8L11,1.2"
++        android:strokeWidth="1.5"
++        android:strokeColor="#FFFFFFFF"
++        android:strokeLineCap="round"
++        android:strokeLineJoin="round" />
++</vector>
+diff --git a/launcher/app/src/main/res/values/strings.xml b/launcher/app/src/main/res/values/strings.xml
+index 6db33a8e..1809367b 100644
+--- a/launcher/app/src/main/res/values/strings.xml
++++ b/launcher/app/src/main/res/values/strings.xml
+@@ -109,6 +109,9 @@
+     <string name="reorder_hint">OK picks up an app, arrows move it, Back places it. Back again to finish.</string>
+     <!-- Local change (TCL 75C755 setup): hint for a single Move from a tile's menu. English only. -->
+     <string name="move_one_hint" translatable="false">Arrows move it, OK places it.</string>
++    <!-- Local change (TCL 75C755 setup): the Continue app link (ContinueWatching). -->
++    <string name="continue_hint" translatable="false">Continue watching</string>
++    <string name="continue_resume" translatable="false">Resume %1$s</string>
+     <string name="reorder_not_saved">Couldn\'t save the new order</string>
+     <string name="app_library">App library</string>
+     <string name="library_empty">No launchable apps found</string>
+-- 
+2.53.0.windows.1
+

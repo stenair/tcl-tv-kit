@@ -1,2 +1,3 @@
-2d24fd20faa2db25fdfd5c7744c7deea1dc9701fcec11f0e774fc275777e002a *cleanyourtv-launcher-3.3-tcl-c755.apk
+753d3a8da67c2456841e01b60a68e35bedb365682ba1ead8f2c84e52abcec9e9 *cleanyourtv-launcher-3.3-tcl-c755.apk
+73609046df9503b5f7c4919577408a2d0187cdbcd8722ce2e26895fc9ca28ca8 *continue-1.0.apk
 a4563d56b892c5e8d3c9f9c8879a75a2bb8be55d43f731491451bb7147d4f5c4 *tv-buttons-2.3.apk

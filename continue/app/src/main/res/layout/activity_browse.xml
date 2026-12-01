@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- The focused title's artwork, top right, faded into the page on its left and bottom edges. -->
+    <ImageView
+        android:id="@+id/backdrop"
+        android:layout_width="@dimen/backdrop_w"
+        android:layout_height="@dimen/backdrop_h"
+        android:layout_gravity="top|end"
+        android:alpha="0"
+        android:cropToPadding="true"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop" />
+
+    <!-- Starts 20 dp left of the artwork so no column of it shows past the fade, and stays mostly opaque under the
+         title text, so a bright thumbnail never washes it out. -->
+    <View
+        android:layout_width="300dp"
+        android:layout_height="@dimen/backdrop_h"
+        android:layout_gravity="top|end"
+        android:layout_marginEnd="260dp"
+        android:background="@drawable/scrim_side" />
+
+    <!-- Fully faded by the artwork's bottom edge, which is where the rows start. -->
+    <View
+        android:layout_width="@dimen/backdrop_w"
+        android:layout_height="100dp"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="112dp"
+        android:background="@drawable/scrim_bottom" />
+
+    <LinearLayout
+        android:id="@+id/hero"
+        android:layout_width="400dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/content_start"
+        android:layout_marginTop="26dp"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/kicker"
+            style="@style/Text.Medium"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:singleLine="true"
+            android:textColor="@color/text_secondary"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/heroTitle"
+            style="@style/Text.Medium"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:ellipsize="end"
+            android:singleLine="true"
+            android:textSize="28sp" />
+
+        <TextView
+            android:id="@+id/heroSub"
+            style="@style/Text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:ellipsize="end"
+            android:singleLine="true"
+            android:textColor="@color/text_secondary"
+            android:textSize="16sp" />
+
+        <local.tvcontinue.Bar
+            android:id="@+id/heroBar"
+            android:layout_width="240dp"
+            android:layout_height="4dp"
+            android:layout_marginTop="10dp" />
+
+        <TextView
+            android:id="@+id/heroDesc"
+            style="@style/Text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:ellipsize="end"
+            android:lineSpacingExtra="2dp"
+            android:maxLines="2"
+            android:textColor="@color/text_muted"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rows"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginTop="@dimen/rows_top"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:paddingStart="@dimen/content_start"
+        android:paddingEnd="48dp"
+        android:paddingBottom="200dp" />
+
+    <TextView
+        android:id="@+id/empty"
+        style="@style/Text"
+        android:layout_width="560dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:gravity="center"
+        android:lineSpacingExtra="6dp"
+        android:textColor="@color/text_secondary"
+        android:textSize="18sp"
+        android:visibility="gone" />
+
+    <!-- Dims everything behind the rail while it's open. -->
+    <View
+        android:id="@+id/dim"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:alpha="0"
+        android:background="#B3000000"
+        android:visibility="gone" />
+
+    <!-- The filter rail. Closed: app badges only, not focusable. Left from a row's first card opens it. -->
+    <LinearLayout
+        android:id="@+id/rail"
+        android:layout_width="@dimen/rail_closed"
+        android:layout_height="match_parent"
+        android:background="@color/rail"
+        android:orientation="vertical"
+        android:paddingTop="@dimen/rows_top" />
+</FrameLayout>

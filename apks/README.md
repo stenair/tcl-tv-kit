@@ -9,17 +9,21 @@
 
 | File | Package | Version | Built from |
 |---|---|---|---|
-| `cleanyourtv-launcher-3.3-tcl-c755.apk` | `com.gathin.tvhome` | 3.3 (versionCode 12) | upstream CleanYourTV `04aec4b7` + `../cleanyourtv/patches/` (the exact APK running on the 75C755 this kit was made on) |
+| `cleanyourtv-launcher-3.3-tcl-c755.apk` | `com.gathin.tvhome` | 3.3 (versionCode 12) | upstream CleanYourTV `04aec4b7` + `../cleanyourtv/patches/` 0001–0003 (the exact APK running on the 75C755 this kit was made on; the one from before patch 0003 is in git history at `18eb118`) |
 | `tv-buttons-2.3.apk` | `local.tvbuttons` | 2.3 (versionCode 13) | `../tv-buttons/` (Media3 1.4.1 inside, Apache 2.0) |
+| `continue-1.0.apk` | `local.tvcontinue` | 1.0 (versionCode 1) | `../continue/` (optional; [docs/10](../docs/10-continue-watching.md)) |
 
 Check them with `SHA256SUMS.txt` (`Get-FileHash -Algorithm SHA256 <file>` in PowerShell).
 
-**Signing:** both are signed with an Android **debug** certificate (`CN=Android Debug`, SHA-256
+**Signing:** all three are signed with an Android **debug** certificate (`CN=Android Debug`, SHA-256
 `92dbaeef9030f0834ce8d86b325d45317e7de1af175ea98a7d272c5a4b92f2f5`) from the PC that built them. That's normal for
 sideloaded personal apps. One consequence: an APK you build yourself is signed with *your* debug key and **can't
 update** these installs. To switch keys, uninstall first, and for the launcher only after Google TV is Home again
 ([docs/08](../docs/08-maintenance-and-undo.md#updating-the-apps-later)). The signing key itself is not in this repo,
 and never should be.
 
+The launcher and Continue must share that key: the launcher reads Continue's provider with a signature permission.
+
 How to install each: the launcher in [docs/04](../docs/04-launcher-and-theme.md#install-it-as-an-app-first-google-tv-stays-home)
-and [docs/05](../docs/05-home-takeover.md), TV Buttons in [docs/06](../docs/06-remote-buttons.md#install-and-enable).
+and [docs/05](../docs/05-home-takeover.md), TV Buttons in [docs/06](../docs/06-remote-buttons.md#install-and-enable),
+Continue in [docs/10](../docs/10-continue-watching.md#install).

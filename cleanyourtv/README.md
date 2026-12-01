@@ -22,10 +22,11 @@ git am (Get-ChildItem ..\tcl-tv-kit\cleanyourtv\patches\*.patch)
 |---|---|---|
 | `0001-…banners-single-til….patch` | `res/drawable/banner_console.xml`, `banner_cameras.xml`, `MainActivity.java`, `strings.xml` | Controller and camera banners for input tiles (`app_banners`); a Move chosen from a tile's menu ends once the tile is placed (`move_one_hint`) |
 | `0002-…half_grid….patch` | `Config.java`, `config.xml`, `AppAdapter.java`, `MainActivity.java`, new `HalfGridSlots.java` | Theme key `half_grid` (off by default): rows under the dock hold 2 × columns half-size tiles, dock tiles span two columns, dock-aware D-pad and reorder maths, dashed outlines in free slots |
+| `0003-…Continue-app-link….patch` | `AndroidManifest.xml`, `Config.java`, `MainActivity.java`, `strings.xml`, new `ContinueWatching.java`, `continue_chevron.xml` | Theme keys `continue_page` and `continue_glance` (off by default): the link to the separate Continue app ([docs/10](../docs/10-continue-watching.md)). Down from the last row opens its page, with a hint that shows only on that row. The cinematic line under a favourite's name shows its newest Continue entry with a progress bar, and the tile menu offers Resume. It adds a signature-level `<uses-permission>` and a `<queries>` entry, but no network: it reads a few lines of text from the Continue app's provider when Home resumes, and switches off for the session on any failure |
 
 Banners are single solid-fill vectors (gradients cost ~1 KB each, and the APK was 31 bytes under the gate before
-`half_grid`). With `half_grid` the release APK is 590,965 bytes, 1,141 over upstream's 589,824-byte CI gate:
-fine on a TV, but a PR would need trimming. All 314 launcher unit tests pass.
+`half_grid`). With `half_grid` the release APK is 590,965 bytes, 1,141 over upstream's 589,824-byte CI gate, and
+with patch 0003 it's 594,045 bytes: fine on a TV, but a PR would need trimming. All 314 launcher unit tests pass.
 
 The prebuilt result is `../apks/cleanyourtv-launcher-3.3-tcl-c755.apk`. To build it yourself:
 `cd launcher; .\gradlew.bat --no-daemon testReleaseUnitTest assembleRelease`.

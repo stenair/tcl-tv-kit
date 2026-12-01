@@ -13,6 +13,10 @@ Then **press every mapped button once** (YouTube, Prime, Netflix, gear, TCL, Dis
 open a camera. TV Buttons depends on TCL logging key presses, TCL's quick-settings service and the log tags listed
 in `tv-buttons/README.md`. If a button stopped working, run `tools/record_keys.py` and compare.
 
+If you use Continue ([docs/10](10-continue-watching.md)): press Down on Home's bottom row. If page 2 says it can't
+read what your apps share, grant it again:
+`tv.py "pm grant local.tvcontinue android.permission.READ_TV_LISTINGS"`.
+
 ## If the TV's address changes
 
 It's DHCP, and changed on ours after a standby. Find the TV by MAC (`Get-NetNeighbor`) or in the router app, and
@@ -38,6 +42,8 @@ Copy this table into `work\my-tv\CHANGES.md` and keep it current. Commands run f
 | 9 | **USB debugging on** (needed by TV Buttons) | Developer options. Turning it off stops every TV Buttons button and the camera overlay |
 | 10 | **Wi-Fi:** an unused setup-wizard network forgotten (if you had one) | rejoin it in TV Settings |
 | 11 | **Network:** TV (and PC) moved off guest Wi-Fi (if they were on it) | TV Settings → Network & Internet |
+| 12 | **Continue** installed (`local.tvcontinue`, optional, [docs/10](10-continue-watching.md)); `READ_TV_LISTINGS` granted to it | `tv.py "pm uninstall local.tvcontinue"` |
+| 13 | **Launcher with patch 0003** and theme keys `continue_page` / `continue_glance` on (optional) | keys to `false` and push the theme (Home as before). The launcher from before patch 0003 is in git history (commit `18eb118`); `pm install -r` it (same versionCode and key) |
 
 ### Back to the original in one go
 
@@ -52,7 +58,9 @@ reset re-enables everything (nothing was uninstalled) but erases accounts and ap
 ## Updating the apps later
 
 - **Same PC that built/installed them:** `pm install -r` over the old one (a higher `versionCode` for TV Buttons:
-  2.2 is `12`). Settings, the camera login and the debugging approval survive.
+  2.3 is `13`; Continue 1.0 is `1`). Settings, the camera login and the debugging approval survive.
+- **Continue and the launcher must share a key** (the launcher reads Continue's provider with a signature
+  permission). Install or update the launcher after Continue, or it won't get that permission.
 - **Signing.** The APKs in `apks/` are signed with the debug key of the PC that built them. **An APK signed with a
   different key can't update an installed app.** Install fails with a signature error; nothing breaks. To switch:
   - *TV Buttons:* uninstall it, install yours, redo the appops/accessibility commands, approve its prompt, re-enter

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 16:9 cards; four and a bit fit beside the slim rail on a 960 dp wide screen. -->
+    <dimen name="card_w">192dp</dimen>
+    <dimen name="card_h">108dp</dimen>
+    <dimen name="rail_closed">64dp</dimen>
+    <dimen name="rail_open">232dp</dimen>
+    <!-- Content starts right of the closed rail. -->
+    <dimen name="content_start">96dp</dimen>
+    <!-- The artwork ends where the rows begin, so it never sits behind the cards. -->
+    <dimen name="backdrop_w">540dp</dimen>
+    <dimen name="backdrop_h">210dp</dimen>
+    <dimen name="rows_top">210dp</dimen>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YouTube's mark: a red rounded rectangle with a white play triangle. Tight bounds, so it lines up with the text
+     beside it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="20dp"
+    android:height="13dp"
+    android:viewportWidth="20"
+    android:viewportHeight="13">
+    <group
+        android:translateX="-2"
+        android:translateY="-5.5">
+        <path
+            android:fillColor="#FFFF0033"
+            android:pathData="M6,5.5h12a4,4 0,0 1,4 4v5a4,4 0,0 1,-4 4h-12a4,4 0,0 1,-4 -4v-5a4,4 0,0 1,4 -4z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M10,9L15,12L10,15Z" />
+    </group>
+</vector>

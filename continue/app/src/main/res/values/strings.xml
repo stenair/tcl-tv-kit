@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Continue</string>
+    <string name="permission_label">read Continue watching</string>
+    <string name="all">All</string>
+    <string name="remove">Remove from Continue watching</string>
+    <string name="needs_permission">Continue can\'t read what your apps share yet. From the PC, run:\npm grant local.tvcontinue android.permission.READ_TV_LISTINGS</string>
+    <string name="nothing">Nothing to show yet. Things you watch in Netflix, Prime Video or Stremio appear here.</string>
+    <string name="open_failed">Couldn\'t open that. Opening the app instead.</string>
+</resources>

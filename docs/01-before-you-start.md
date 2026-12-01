@@ -33,7 +33,7 @@ git am (Get-ChildItem ..\tcl-tv-kit\cleanyourtv\patches\*.patch)
 python -m venv tools\venv; tools\venv\Scripts\python.exe -m pip install -r tools\requirements.txt
 ```
 
-`04aec4b7` is the upstream commit the kit was tested against; the two patches add our launcher changes
+`04aec4b7` is the upstream commit the kit was tested against; the three patches add our launcher changes
 ([what they do](../cleanyourtv/README.md)). `git am` needs `git config user.name` / `user.email` set. A newer
 upstream probably works too, but the patches may then need adjusting: stay on the pin unless you have a reason.
 

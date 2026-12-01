@@ -3,7 +3,7 @@
 Tick as you go. Each section ends with a working TV, so you can stop between any two.
 
 ## 1. Before you start ([guide](01-before-you-start.md))
-- [ ] Kit and CleanYourTV side by side; CleanYourTV at `04aec4b7` with the two patches applied; venv installed
+- [ ] Kit and CleanYourTV side by side; CleanYourTV at `04aec4b7` with the three patches applied; venv installed
 - [ ] TV: Developer options unlocked, **USB debugging on**, Wireless debugging off
 - [ ] PC and TV on the **main** network (not guest Wi-Fi); TV address noted (and reserved in the router)
 - [ ] `tv.py --probe` works; the PC's key approved on the TV ("Always allow")
@@ -50,6 +50,11 @@ Tick as you go. Each section ends with a working TV, so you can stop between any
 - [ ] App Library → TV Buttons: address, login (typed by the owner), camera names; Try works for each
 - [ ] Each camera button at Home, over a streaming app, over HDMI; same button closes; switching is instant
 - [ ] "Keep cameras ready" decided (red button or setup screen): on = instant open, ~+6–8% background CPU
+
+## 10. Continue watching, optional ([guide](10-continue-watching.md))
+- [ ] Continue installed, `READ_TV_LISTINGS` granted, page 2 opened from the PC shows your apps
+- [ ] Launcher with patch 0003 installed **after** Continue; theme keys `continue_page` / `continue_glance` pushed
+- [ ] Down on the bottom row opens page 2, Back returns; progress line under a favourite; "Resume …" in a tile menu
 
 ## 8. Wrap-up ([guide](08-maintenance-and-undo.md))
 - [ ] `CHANGES.md` complete with undo commands

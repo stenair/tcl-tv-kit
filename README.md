@@ -16,8 +16,9 @@ system, and no root is used.
 > | TV | TCL **75C755** QD-Mini LED (device `G08`, MediaTek `tcl9618`), Australian model |
 > | Software | Google TV / Android **14** (SDK 34), firmware **`tcl9618-user 14 UTT2.250416.001 AU02`**, security patch **2025-12-05** |
 > | Remote | TCL Bluetooth voice remote with Netflix, YouTube, Prime Video, Disney+, Stan, TCL and four colour buttons |
-> | CleanYourTV | upstream commit **`04aec4b7`**, launcher **3.3** + [our two patches](cleanyourtv/README.md) |
+> | CleanYourTV | upstream commit **`04aec4b7`**, launcher **3.3** + [our three patches](cleanyourtv/README.md) |
 > | TV Buttons | **2.3** (Media3 **1.4.1**) |
+> | Continue | **1.0** (optional, [docs/10](docs/10-continue-watching.md)) |
 > | Cameras | Dahua 4-channel recorder (DMSS app), RTSP sub-stream H.265 704×576 |
 > | Network | TP-Link Deco mesh; TV, PC and recorder on the main network |
 > | PC | Windows 11, Python 3.14, Microsoft OpenJDK 17, Android SDK platform 34 / build-tools 34.0.0 |
@@ -48,6 +49,11 @@ system, and no root is used.
   | yellow, blue | a live camera picture in a corner, over anything, PS5 included: instant (~0.1 s) with "Keep cameras ready" on, switching between cameras instant either way |
   | red | "Keep cameras ready" on/off, with a small notice |
 
+- **Continue watching, optional:** Down from Home's bottom row opens a second page, built from what Netflix, Prime
+  Video, Stremio and the others share with the TV. It shows what you're partway through in each app (progress, time
+  left, OK resumes the episode) and each app's own recommendations, with a slim rail that filters by app. A
+  favourite's name on Home shows its newest show with a progress bar. A small app of ours, *Continue*
+  ([docs/10](docs/10-continue-watching.md)); the launcher itself stays offline.
 - **Still working:** Chromecast, the Google Assistant / Gemini mic, the game bar, TCL Channel and Play Store. The
   TV boots straight into the new Home, and firmware updates are installed by hand when you choose.
 
@@ -71,6 +77,7 @@ your TV against ours at every step, asks before every change, and keeps a log of
 | 6 | [Remote buttons (TV Buttons)](docs/06-remote-buttons.md) |
 | 7 | [Camera overlay (Dahua/DMSS recorders)](docs/07-camera-overlay.md) |
 | 8 | [Afterwards: firmware updates, undo, maintenance](docs/08-maintenance-and-undo.md) |
+| 10 | [Continue watching and For you (optional)](docs/10-continue-watching.md) |
 | | [Everything we learned, decided and ruled out](docs/09-learnings.md) |
 | | [Run sheet: one-page checklist](docs/run-sheet.md) |
 
@@ -90,7 +97,8 @@ to check and what to change, and the TV Buttons mappings can be adapted without 
 | Folder | What |
 |---|---|
 | [`docs/`](docs/) | The guide, the learnings, the run sheet |
-| [`apks/`](apks/) | Ready-built apps: the launcher (with our changes) and TV Buttons. No build tools needed |
+| [`apks/`](apks/) | Ready-built apps: the launcher (with our changes), TV Buttons and Continue. No build tools needed |
+| [`continue/`](continue/) | Source of Continue (page 2: Continue watching and For you, the filter rail, the launcher's link) |
 | [`cleanyourtv/`](cleanyourtv/) | How to get upstream CleanYourTV (its tools do the safe work), our launcher patches, and our debloat list |
 | [`theme/`](theme/) | The Home screen design: `config.json`, NASA wallpapers, notes |
 | [`tv-buttons/`](tv-buttons/) | Source of TV Buttons (remote buttons, gear panel, Back guard, camera overlay) and its `mappings.example.txt` |
@@ -113,4 +121,6 @@ and installed apps, so it's a last resort and never needed so far.
   starts from.
 - [Media3](https://developer.android.com/media/media3) by Google, Apache 2.0: the video player inside TV Buttons.
 - NASA photographs, public domain: see [`theme/CREDITS.md`](theme/CREDITS.md).
-- TV Buttons, the launcher patches, the theme and these docs: written for this kit.
+- [Outfit](https://github.com/Outfitio/Outfit-Fonts) font, SIL Open Font License 1.1: the launcher's typeface, also
+  in Continue ([licence](continue/FONT-LICENSE-OFL.txt)).
+- TV Buttons, Continue, the launcher patches, the theme and these docs: written for this kit.

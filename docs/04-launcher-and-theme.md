@@ -25,9 +25,9 @@ answers it:
 The theme is [`theme/config.json`](../theme/config.json); [`theme/README.md`](../theme/README.md) explains every
 key. The launcher's own options are in upstream's `themes/README.md`.
 
-## Our three launcher changes
+## Our launcher changes
 
-`apks/cleanyourtv-launcher-3.3-tcl-c755.apk` is upstream 3.3 plus [two patches](../cleanyourtv/README.md):
+`apks/cleanyourtv-launcher-3.3-tcl-c755.apk` is upstream 3.3 plus [three patches](../cleanyourtv/README.md):
 
 1. **Console and camera banners** (`banner_console`, `banner_cameras`): a controller on deep blue and a video
    camera on slate, for the PS5 and Cameras tiles (otherwise they'd show TCL's "Quick panel" artwork).
@@ -38,6 +38,12 @@ key. The launcher's own options are in upstream's `themes/README.md`.
    and reorder use dock-aware row maths, and `HalfGridSlots` draws dashed outlines in free slots (drawn only, never
    focusable). Tested: 20/20 D-pad moves from every edge, reorder within the row and between dock and row; all 314
    upstream unit tests pass.
+4. **The Continue link** (patch 0003, theme keys `continue_page` and `continue_glance`, both off by default):
+   - Down from the bottom row opens the optional Continue app's page.
+   - A favourite's name gets its newest show with a progress bar.
+   - The tile menu offers Resume.
+   - The launcher stays offline. It does nothing unless the Continue app is installed; see
+     [docs/10](10-continue-watching.md).
 
 The APK is 590,965 bytes, 1,141 over upstream's 576 KB size gate, so it isn't a PR candidate. It's fine on the TV.
 
