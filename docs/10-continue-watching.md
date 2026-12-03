@@ -55,7 +55,12 @@ This depends on the app, not on us. Measured on our TV (December 2026); your app
 
 ## Install
 
-Needs the launcher from `apks/` (it includes patch 0003) and the TV free for a minute (Home restarts once).
+Needs the launcher from `apks/` (it includes patch 0003) and the TV free for a minute (Home restarts when you push
+the theme).
+
+### Install the Continue app
+
+Start here whether you're setting up the kit for the first time or adding Continue to an existing setup.
 
 ```powershell
 # from CleanYourTV, with $env:TV_HOST set
@@ -66,17 +71,28 @@ tools\venv\Scripts\python.exe -I tools\tv.py "pm grant local.tvcontinue android.
 tools\venv\Scripts\python.exe -I tools\tv.py "am start -n local.tvcontinue/.BrowseActivity"
 ```
 
-1. **Launcher:** if your TV runs a launcher from before patch 0003, update it the way
-   [docs/04](04-launcher-and-theme.md) installs it. Copy `apks\cleanyourtv-launcher-3.3-tcl-c755.apk` to
-   `launcher\app\build\outputs\apk\release\app-release.apk`, then with `$env:SKIP_BUILD = '1'` run
-   `launcher\build-and-install.ps1 -TvHost $env:TV_HOST`. Home already belongs to the launcher, so nothing is
-   disabled.
-2. **Install Continue before the launcher update**, or update the launcher again afterwards. The launcher only gets
-   Continue's permission when it's installed or updated while Continue is present.
-3. **Theme:** make sure `theme\config.json` has `"continue_page": true` and `"continue_glance": true`, then push it:
-   `tools\theme.ps1 -TvHost $env:TV_HOST ..\tcl-tv-kit\theme`. Home restarts.
+### Install or update the launcher
+
+The launcher gets permission to read from Continue only when the launcher is installed or updated **after**
+Continue is already on the TV. Having patch 0003 is necessary, but it doesn't grant that permission on its own.
+
+- **Fresh setup:** after installing Continue above, install the launcher in [Step 4](04-launcher-and-theme.md#install-it-as-an-app-first-google-tv-stays-home).
+  Then continue the main guide. You don't need to reinstall the launcher in Step 10.
+- **Launcher already installed before Continue:** update it to the supplied APK, or reinstall that same APK if it
+  already includes patch 0003. If Google TV is still Home, repeat the install in
+  [Step 4](04-launcher-and-theme.md#install-it-as-an-app-first-google-tv-stays-home) so Google TV stays Home.
+  If CleanYourTV is already Home, copy `apks\cleanyourtv-launcher-3.3-tcl-c755.apk` to
+  `launcher\app\build\outputs\apk\release\app-release.apk`, then with `$env:SKIP_BUILD = '1'` run
+  `launcher\build-and-install.ps1 -TvHost $env:TV_HOST`. Home already belongs to the launcher, so nothing is
+  disabled.
+
+### Enable Continue in the theme
+
+Make sure `theme\config.json` has `"continue_page": true` and `"continue_glance": true`, then push it:
+`tools\theme.ps1 -TvHost $env:TV_HOST ..\tcl-tv-kit\theme`. Home restarts.
 
 **Check:**
+- The launcher's Continue permission shows `granted=true` (see [Troubleshooting](#troubleshooting)).
 - **Down on the bottom row** opens page 2, and Back returns.
 - **Under Netflix's name** (if you're watching something there) is a progress bar.
 - **Hold OK on a tile with something in progress:** its menu starts with "Resume …".

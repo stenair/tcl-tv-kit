@@ -51,6 +51,10 @@ The APK is 590,965 bytes, 1,141 over upstream's 576 KB size gate, so it isn't a 
 
 Try the launcher, push the theme and arrange the tiles while Google TV is still Home. Step 5 makes it Home.
 
+**Adding Continue on a fresh setup?** [Install the Continue app first](10-continue-watching.md#install-the-continue-app),
+then come back here to install the launcher. If you skip Continue now, you can add it later; you'll need to update
+or reinstall the launcher after Continue is installed, even if the launcher already includes patch 0003.
+
 ```powershell
 # from CleanYourTV; use the prebuilt APK (or build it: cd launcher; .\gradlew.bat assembleRelease)
 mkdir -Force launcher\app\build\outputs\apk\release | Out-Null
