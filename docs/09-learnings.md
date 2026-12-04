@@ -91,6 +91,23 @@ most of it cost time to find out.
   included; it ignores TCL's vendor codes (≥ 4000). Only key filtering could hide a key from the app (and it breaks
   held volume), and TCL's key layout files are read-only.
 
+### Games (TV Buttons 2.4–2.5)
+
+- **A focusable accessibility overlay takes the keys without filtering any.** While the game window shows, the
+  arrows, OK and Back go to it; the app underneath stays resumed and keeps playing (checked over TCL Channel: audio
+  on, Back never reached the channel). Volume and Home are untouched, as with every TV Buttons job.
+- **The opening button reaches the app first.** TV Buttons acts on the log line, after the press was delivered, so
+  green goes to the app in front before the picker appears. Once a game window has focus, the same button's next
+  press goes to the window; the log reader then sees that press too, so a close is followed by an 800 ms "same
+  press" guard.
+- **Held OK on this remote:** the first auto-repeat comes after about half a second, which is the "held" signal.
+  `input keyevent --longpress` produces it (unlike `--duration`), so it works for tests.
+- **Live TV can't be screenshotted** (`screencap` gives 0 bytes over TCL Channel and HDMI). To see what is on
+  screen there: `dumpsys window | grep mCurrentFocus`, `dumpsys audio` for playback, and `uiautomator dump` for the
+  text of a dialog. That's how a TCL Channel terms popup ("Exit / Agree", TCL's own) was found during testing.
+- **See-through panels:** about 70% opaque was unreadable over a white app tile; 88% reads well and still shows the
+  picture. The picker, which is only passing through, is 75%.
+
 ### Continue watching (docs/10)
 
 - **Reading other apps' rows:**
@@ -175,4 +192,5 @@ most of it cost time to find out.
 | Launcher APK | 594,045 bytes with patch 0003 (590,965 before it; upstream gate 589,824) |
 | Continue page 2 open | 0.16–0.18 s warm, 0.3–0.4 s from stopped (~0.9 s the very first time); ~53 MB while open; no CPU when closed |
 | Continue APK | 238,159 bytes (the Outfit font is about half of it) |
-| TV Buttons APK | ~467 KB (Media3, trimmed by R8) |
+| TV Buttons APK | ~510 KB (Media3, trimmed by R8; the games add ~35 KB) |
+| Games | turn-based game open and waiting: no measurable cost (TV Buttons 12–13% of a core vs 11.6–12.6% closed, both with two cameras ready); Snake running +2.5%, paused +0.5% |

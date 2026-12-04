@@ -45,6 +45,8 @@ plays it like any app video, so it works over anything.
 
 **App Library → TV Buttons** (it's hidden from Home by the theme) opens the setup screen:
 
+- **Colour buttons** at the top: what each does (a camera, all cameras in turn, instant cameras on/off, the game
+  picker, a game, or nothing). Left/Right changes one, in force at once ([step 6](06-remote-buttons.md#colour-buttons-on-the-tv-itself)).
 - **Recorder address**, **Username**, **Password**: typed with the remote, by the owner. They're stored in TV
   Buttons' private storage, which other apps and the debugging connection can't read, and never logged.
 - **One row per camera that a button shows**, with a name (shown on the overlay, e.g. BACKYARD) and a **Try** button
@@ -61,7 +63,7 @@ camera). Which buttons show which channels is in the mappings ([step 6](06-remot
 | `KEYCODE_PROG_YELLOW=camera:1` | yellow toggles channel 1 |
 | `KEYCODE_PROG_BLUE=camera:2` | blue toggles channel 2 |
 | `KEYCODE_PROG_RED=camera:3` | red toggles channel 3 (red is the "ready" toggle in the built-in list: move that to another button) |
-| `KEYCODE_PROG_GREEN=camera:4` | green toggles channel 4 |
+| `KEYCODE_PROG_GREEN=camera:4` | green toggles channel 4 (green is the game picker in the built-in list) |
 | `KEYCODE_PROG_BLUE=camera:1,2,3,4,5,6` | blue steps 1 → 2 → … → 6 → closed |
 | `KEYCODE_PROG_YELLOW=camera:1,2,3,4` + `KEYCODE_PROG_BLUE=camera:5,6,7,8` | eight cameras on two buttons |
 
@@ -69,7 +71,8 @@ Rules: the same button again closes (or steps to the next camera of its list); a
 straight to its first camera; the hint at the bottom says what the button does next ("Press blue for the next
 camera"). The four colour buttons are free on a TV without an antenna. Any spare button works (Stan and Disney+
 are mapped to inputs here, but could be cameras instead). After editing, push `mappings.txt`; the setup screen
-then shows a name field and Try button for every channel you mapped.
+then shows a name field and Try button for every channel you mapped. For the colour buttons, the setup screen's own
+rows are quicker: any camera, or all cameras in turn, without a file.
 
 A colour button also reaches the app in front, so YouTube briefly shows its controls when a camera opens. TCL's
 vendor buttons (Stan, Disney+, TCL) don't disturb apps: see [step 6](06-remote-buttons.md#what-it-maps-built-in).

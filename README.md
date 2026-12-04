@@ -17,7 +17,7 @@ system, and no root is used.
 > | Software | Google TV / Android **14** (SDK 34), firmware **`tcl9618-user 14 UTT2.250416.001 AU02`**, security patch **2025-12-05** |
 > | Remote | TCL Bluetooth voice remote with Netflix, YouTube, Prime Video, Disney+, Stan, TCL and four colour buttons |
 > | CleanYourTV | upstream commit **`04aec4b7`**, launcher **3.3** + [our three patches](cleanyourtv/README.md) |
-> | TV Buttons | **2.3** (Media3 **1.4.1**) |
+> | TV Buttons | **2.5** (Media3 **1.4.1**) |
 > | Continue | **1.0** (optional, [docs/10](docs/10-continue-watching.md)) |
 > | Cameras | Dahua 4-channel recorder (DMSS app), RTSP sub-stream H.265 704×576 |
 > | Network | TP-Link Deco mesh; TV, PC and recorder on the main network |
@@ -48,6 +48,9 @@ system, and no root is used.
   | Stan | the camera recorder's screen (HDMI 2) |
   | yellow, blue | a live camera picture in a corner, over anything, PS5 included: instant (~0.1 s) with "Keep cameras ready" on, switching between cameras instant either way |
   | red | "Keep cameras ready" on/off, with a small notice |
+  | green | a small see-through game picker in a corner (Snake, Merge, Mines, Pairs, Colour copy), to play while something's on; games keep their place |
+
+  The colour buttons can be changed on the TV itself (App Library → TV Buttons).
 
 - **Continue watching, optional:** Down from Home's bottom row opens a second page, built from what Netflix, Prime
   Video, Stremio and the others share with the TV. It shows what you're partway through in each app (progress, time
@@ -101,7 +104,7 @@ to check and what to change, and the TV Buttons mappings can be adapted without 
 | [`continue/`](continue/) | Source of Continue (page 2: Continue watching and For you, the filter rail, the launcher's link) |
 | [`cleanyourtv/`](cleanyourtv/) | How to get upstream CleanYourTV (its tools do the safe work), our launcher patches, and our debloat list |
 | [`theme/`](theme/) | The Home screen design: `config.json`, NASA wallpapers, notes |
-| [`tv-buttons/`](tv-buttons/) | Source of TV Buttons (remote buttons, gear panel, Back guard, camera overlay) and its `mappings.example.txt` |
+| [`tv-buttons/`](tv-buttons/) | Source of TV Buttons (remote buttons, gear panel, Back guard, camera overlay, games) and its `mappings.example.txt` |
 | [`tools/`](tools/) | `backup_tv.py` (read-only original-state backup), `record_keys.py` (which code each remote button sends) |
 | [`images/`](images/) | Screenshots used in the docs |
 

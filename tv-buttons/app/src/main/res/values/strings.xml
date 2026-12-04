@@ -18,6 +18,10 @@
            camera:<n>            toggle a small live picture of recorder channel n (login: the TV Buttons app screen)
            camera:<n>,<n>,...    step through those channels on each press; the press after the last closes
            cameras_ready         switch "Keep cameras ready" on/off, with a small notice top-right
+           games                 the game picker, a small menu bottom-left (the same button closes it)
+           game:<id>             that game straight away: game:snake, game:merge, game:mines, game:pairs,
+                                 game:colours ("snake" alone, from 2.4, is game:snake)
+         The four colour buttons can also be set on the TV Buttons app screen, which wins over this list.
          Codes read from this TV's remote (TCL BT, 2026-11-05, all scancode 240): Disney+ 4141, Stan 4136, YouTube
          KEYCODE_BUTTON_3, Prime Video 4099, gear KEYCODE_NOTIFICATION, TCL 4020, Netflix 4062, colour buttons
          KEYCODE_PROG_RED/GREEN/YELLOW/BLUE. YouTube, Prime, Netflix, the gear and TCL were handled by Google TV's home
@@ -35,28 +39,58 @@
         <item>KEYCODE_PROG_YELLOW=camera:1</item> <!-- yellow -> camera overlay, recorder channel 1 -->
         <item>KEYCODE_PROG_BLUE=camera:2</item> <!-- blue -> camera overlay, recorder channel 2 -->
         <item>KEYCODE_PROG_RED=cameras_ready</item> <!-- red -> "Keep cameras ready" on/off -->
+        <item>KEYCODE_PROG_GREEN=games</item> <!-- green -> the game picker -->
     </string-array>
 
-    <!-- Camera setup screen. -->
-    <string name="camera_title">Camera overlay</string>
-    <string name="camera_intro">A camera button shows that camera in a small window over whatever is on, games consoles included. Press it again to close it; a button with several cameras steps through them.\n\nThe login is the recorder\'s view-only account. It stays on this TV.</string>
+    <!-- The app's screen: colour buttons, games, cameras. -->
+    <string name="setup_intro">Choose what each colour button does: a camera in a small window over whatever is on, all cameras in turn, instant cameras on or off, the game picker, or one game straight away. Left and right change a button; it works straight away.\n\nThe other remote buttons (Netflix, YouTube, Prime Video, the gear, TCL, Disney+, Stan) keep their jobs.\n\nThe camera login is the recorder\'s view-only account. It stays on this TV.</string>
+    <string name="section_buttons">Colour buttons</string>
+    <string name="section_games">Games</string>
+    <string name="section_cameras">Cameras</string>
+    <string name="buttons_note">A second press closes what a button opened: its camera, the game picker or its game. Colour copy uses the colour buttons, so Back closes it.</string>
+    <string name="colour_red">Red</string>
+    <string name="colour_green">Green</string>
+    <string name="colour_yellow">Yellow</string>
+    <string name="colour_blue">Blue</string>
+    <string name="choice_nothing">Nothing</string>
+    <string name="choice_camera">Camera %1$d</string>
+    <string name="choice_camera_named">Camera %1$d · %2$s</string>
+    <string name="choice_cameras_in_turn">All cameras in turn</string>
+    <string name="choice_ready">Instant cameras on/off</string>
+    <string name="choice_picker">Game picker</string>
+    <string name="choice_game_off">%1$s (games off)</string>
+    <string name="choice_other">Other: %1$s</string>
+    <string name="button_set">%1$s button: %2$s.</string>
+    <string name="game_snake">Snake</string>
+    <string name="game_merge">Merge</string>
+    <string name="game_mines">Mines</string>
+    <string name="game_pairs">Pairs</string>
+    <string name="game_colours">Colour copy</string>
+    <string name="games_switch">Games</string>
+    <string name="games_note">They play over whatever is on, which keeps playing: in a small panel bottom-left (Snake: the whole screen, see-through). In the picker, arrows choose and OK plays. Back steps back; the button that opened them closes them at once. Games keep their place, even after a restart; a dot in the picker marks one under way, and holding OK on it starts a new game (Mines and Pairs also have a New game button under the board: press Down from the bottom row, then OK twice).</string>
+    <string name="games_records">Records: %1$s.</string>
+    <string name="games_note_unmapped">No colour button opens a game yet: give one \"Game picker\" or a game above.</string>
+    <string name="games_off">Games are off; their buttons do nothing.</string>
+    <string name="games_on">Games are on.</string>
     <string name="camera_host">Recorder address</string>
     <string name="camera_host_hint" translatable="false">e.g. 192.168.1.108</string>
     <string name="camera_user">Username</string>
     <string name="camera_pass">Password</string>
-    <string name="camera_name_label">Camera %1$d name (%2$s button)</string>
+    <string name="camera_name_label">Camera %1$d name (%2$s)</string>
+    <string name="camera_on_button">%1$s button</string>
+    <string name="camera_on_no_button">no button yet</string>
     <string name="camera_name_hint">Camera %1$d</string>
     <string name="camera_try">Try</string>
     <string name="camera_save">Save</string>
     <string name="camera_saved">Saved. The camera buttons now show your cameras.</string>
+    <string name="camera_none_left">Pick a camera for a colour button above, then name it here.</string>
     <string name="camera_previewing">Saved. The preview is bottom-right; it closes when you leave this screen.</string>
     <string name="camera_need_host">Enter the recorder\'s address first.</string>
     <string name="camera_no_service">TV Buttons isn\'t running, so the buttons and preview won\'t work. It starts by itself after a restart.</string>
-    <string name="camera_none_mapped">No button shows a camera yet. Map one (camera:1) in mappings.txt.</string>
     <string name="camera_ready">Keep cameras ready (instant open)</string>
     <string name="camera_ready_note">Streams the first camera of each button in the background while the TV is on, so it appears the moment you press. Off: about 3 seconds to open. Stops on standby. Measured cost is in the kit\'s docs.</string>
     <string name="camera_ready_on">On. The cameras will be ready within a few seconds.</string>
     <string name="camera_ready_off">Background cameras stopped. Opening takes about 3 seconds again.</string>
-    <string name="camera_source_builtin">Buttons: built-in mappings.</string>
-    <string name="camera_source_file">Buttons: from mappings.txt on this TV.</string>
+    <string name="camera_source_builtin">Other buttons: built-in mappings.</string>
+    <string name="camera_source_file">Other buttons: from mappings.txt on this TV.</string>
 </resources>

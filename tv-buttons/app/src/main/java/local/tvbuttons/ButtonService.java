@@ -58,6 +58,7 @@ public final class ButtonService extends AccessibilityService {
     private Thread reader;
     private static volatile ButtonService instance;
     private CameraOverlay camera;
+    private GameOverlay games;
     private Notice notice;
     /**
      * Standby: the camera overlay closes and every camera stream stops, so nothing streams to a dark screen. Wake:
@@ -66,9 +67,12 @@ public final class ButtonService extends AccessibilityService {
     private final BroadcastReceiver screen = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
-            if (camera == null) return;
-            if (Intent.ACTION_SCREEN_OFF.equals(intent.getAction())) camera.screenOff();
-            else camera.screenOn();
+            if (Intent.ACTION_SCREEN_OFF.equals(intent.getAction())) {
+                if (games != null) games.close();
+                if (camera != null) camera.screenOff();
+            } else if (camera != null) {
+                camera.screenOn();
+            }
         }
     };
     private boolean screenRegistered;
@@ -81,6 +85,7 @@ public final class ButtonService extends AccessibilityService {
     @Override
     protected void onServiceConnected() {
         if (camera == null) camera = new CameraOverlay(this);
+        if (games == null) games = new GameOverlay(this);
         if (notice == null) notice = new Notice(this);
         if (getSystemService(PowerManager.class).isInteractive()) camera.screenOn(); // ready streams in a few seconds
         reloadMappings();
@@ -98,8 +103,11 @@ public final class ButtonService extends AccessibilityService {
         reader.start();
     }
 
-    /** Called on the main thread at start, and on the log thread when mappings.txt changes. */
-    private void reloadMappings() {
+    /**
+     * Called on the main thread at start and when the setup screen changes a colour button, and on the log thread
+     * when mappings.txt changes.
+     */
+    void reloadMappings() {
         mappingsStamp = Mappings.stamp(this);
         Map<String, String> m = Mappings.load(this);
         mappings = m;
@@ -183,8 +191,14 @@ public final class ButtonService extends AccessibilityService {
         String key = m.group(2), target = mappings.get(key);
         if (down && first) {
             backGuardUntil = 0; // a new press; the InputDispatcher line just after it re-arms for Back to settings
+            if (key.equals("KEYCODE_HOME")) main.post(this::closeGames); // Home always leaves the games
         } else if (!down && key.equals("KEYCODE_BACK") && backGuardUntil != 0) {
             backGuardUntil = SystemClock.uptimeMillis() + BACK_GUARD_MS;
+        }
+        // The colour buttons: while Colour copy shows they play it (whatever their job, even none).
+        if (Mappings.colourIndex(key) >= 0 && !"quick_settings".equals(target)) {
+            if (down && first) main.post(() -> colourPress(key, target));
+            return;
         }
         if (target == null) return;
         if (target.equals("quick_settings")) {
@@ -200,10 +214,26 @@ public final class ButtonService extends AccessibilityService {
         if (down && first) main.post(() -> act(key, target));
     }
 
+    void closeGames() {
+        if (games != null) games.close();
+    }
+
+    /** A colour button: Colour copy's, if it shows; else its own job (target null: none). */
+    private void colourPress(String key, String target) {
+        if (games != null && games.takesColourKeys()) games.colourKey(Mappings.colourIndex(key));
+        else if (target != null) act(key, target);
+    }
+
     private void act(String key, String target) {
         Log.i(TAG, key + " -> " + target);
+        // A button that switches input or opens something also closes the games; the cameras can share the screen.
+        boolean game = Mappings.isGameTarget(target);
+        if (!game && !target.startsWith("camera:") && !target.equals("cameras_ready")) closeGames();
         try {
-            if (target.startsWith("input:")) {
+            if (game) {
+                if (Mappings.gamesOn(this)) games.press(key, target);
+                else notice.show("Games are switched off (TV Buttons app)", 0xFF8E8E93);
+            } else if (target.startsWith("input:")) {
                 // The passthrough URI the launcher's Inputs menu and key helper open, aimed at the Live TV app.
                 Intent view = new Intent(Intent.ACTION_VIEW)
                         .setDataAndType(TvContract.buildChannelUriForPassthroughInput(target.substring(6)),
@@ -294,6 +324,7 @@ public final class ButtonService extends AccessibilityService {
 
     private void stop() {
         if (instance == this) instance = null;
+        closeGames();
         if (camera != null) camera.screenOff(); // closes the overlay and stops every stream, ready ones included
         if (notice != null) notice.dismiss();
         if (screenRegistered) {

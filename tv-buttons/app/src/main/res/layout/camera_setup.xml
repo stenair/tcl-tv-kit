@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The camera login screen, opened from the App Library (TV Buttons). Sized for a 960x540 dp TV screen. The camera
-     rows are added at runtime, one per recorder channel that a button shows (layout/camera_row.xml). -->
+<!-- TV Buttons' screen, opened from the App Library. Sized for a 960x540 dp TV screen. Colour-button rows
+     (layout/choice_row.xml) and camera rows (layout/camera_row.xml) are added at runtime. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -29,7 +29,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"
-                android:text="@string/camera_title"
+                android:text="@string/app_name"
                 android:textColor="#FFFFFFFF"
                 android:textSize="28sp" />
 
@@ -38,7 +38,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:lineSpacingExtra="4dp"
-                android:text="@string/camera_intro"
+                android:text="@string/setup_intro"
                 android:textColor="#B3FFFFFF"
                 android:textSize="15sp" />
 
@@ -60,12 +60,46 @@
                 android:textSize="14sp" />
         </LinearLayout>
 
-        <!-- Right: the form. -->
+        <!-- Right: the settings. -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="3"
             android:orientation="vertical">
+
+            <TextView style="@style/SectionLabel" android:text="@string/section_buttons" />
+
+            <LinearLayout
+                android:id="@+id/button_rows"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="@string/buttons_note"
+                android:textColor="#99FFFFFF"
+                android:textSize="13sp" />
+
+            <TextView style="@style/SectionLabel" android:text="@string/section_games" />
+
+            <Switch
+                android:id="@+id/games_on"
+                style="@style/SettingSwitch"
+                android:text="@string/games_switch" />
+
+            <TextView
+                android:id="@+id/games_note"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:lineSpacingExtra="2dp"
+                android:textColor="#99FFFFFF"
+                android:textSize="13sp" />
+
+            <TextView style="@style/SectionLabel" android:text="@string/section_cameras" />
 
             <TextView style="@style/CameraLabel" android:text="@string/camera_host" />
             <EditText
@@ -94,17 +128,9 @@
 
             <Switch
                 android:id="@+id/camera_ready"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                style="@style/SettingSwitch"
                 android:layout_marginTop="20dp"
-                android:background="@drawable/camera_field"
-                android:paddingStart="14dp"
-                android:paddingTop="10dp"
-                android:paddingEnd="14dp"
-                android:paddingBottom="10dp"
-                android:text="@string/camera_ready"
-                android:textColor="#FFFFFFFF"
-                android:textSize="17sp" />
+                android:text="@string/camera_ready" />
 
             <TextView
                 android:id="@+id/camera_ready_note"

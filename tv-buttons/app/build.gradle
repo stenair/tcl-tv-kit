@@ -22,8 +22,12 @@ android {
         // 12 (2.2): the overlay shows the camera's still JPEG at once while the live stream connects, and keeps the
         // likely next camera warm while it is open, so switching is instant.
         // 13 (2.3): the PS5 moved from HDMI 4 to HDMI 1, so Disney+ switches to HW15.
-        versionCode 13
-        versionName '2.3'
+        // 14 (2.4): Snake on green (target "snake", with an on/off switch), and the four colour buttons set on the
+        // app's screen (any camera, all cameras in turn, instant cameras, Snake or nothing).
+        // 15 (2.5): games: a picker on green (target "games") and Merge, Mines, Pairs and Colour copy beside Snake,
+        // each also mappable straight to a button (game:<id>); the Snake switch became a Games switch.
+        versionCode 15
+        versionName '2.5'
     }
 
     buildTypes {
@@ -49,4 +53,6 @@ dependencies {
     implementation 'androidx.media3:media3-exoplayer-rtsp:1.4.1'
     // @OptIn for Media3's "unstable" APIs used here (the live-preview buffer, the RTSP source).
     implementation 'androidx.annotation:annotation-experimental:1.4.1'
+    // SnakeGameTest, GamesTest: the games' rules and the button mappings, on the PC.
+    testImplementation 'junit:junit:4.13.2'
 }

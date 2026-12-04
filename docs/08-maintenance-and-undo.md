@@ -39,6 +39,7 @@ Copy this table into `work\my-tv\CHANGES.md` and keep it current. Commands run f
 | 7 | **`mappings.txt`** pushed (if you made one) | `tv.py "rm /sdcard/Android/data/local.tvbuttons/files/mappings.txt"` |
 | 8 | **Camera login** stored in TV Buttons (if used); a view-only `tv` account on the recorder | clear the password on the setup screen or uninstall TV Buttons; delete the account on the recorder |
 | 8b | **"Keep cameras ready"** on (if wanted): two camera streams decode in the background while the TV is on | red button, or App Library → TV Buttons → switch off. Uninstalling TV Buttons removes it |
+| 8c | **Games** on green (TV Buttons 2.4+): the game picker; colour buttons set on the setup screen (prefs `buttons`) | App Library → TV Buttons → Games off, or set green to Nothing. Uninstalling TV Buttons removes both |
 | 9 | **USB debugging on** (needed by TV Buttons) | Developer options. Turning it off stops every TV Buttons button and the camera overlay |
 | 10 | **Wi-Fi:** an unused setup-wizard network forgotten (if you had one) | rejoin it in TV Settings |
 | 11 | **Network:** TV (and PC) moved off guest Wi-Fi (if they were on it) | TV Settings → Network & Internet |
@@ -58,7 +59,7 @@ reset re-enables everything (nothing was uninstalled) but erases accounts and ap
 ## Updating the apps later
 
 - **Same PC that built/installed them:** `pm install -r` over the old one (a higher `versionCode` for TV Buttons:
-  2.3 is `13`; Continue 1.0 is `1`). Settings, the camera login and the debugging approval survive.
+  2.5 is `15`; Continue 1.0 is `1`). Settings, the camera login and the debugging approval survive.
 - **Continue and the launcher must share a key** (the launcher reads Continue's provider with a signature
   permission). Install or update the launcher after Continue, or it won't get that permission.
 - **Signing.** The APKs in `apks/` are signed with the debug key of the PC that built them. **An APK signed with a

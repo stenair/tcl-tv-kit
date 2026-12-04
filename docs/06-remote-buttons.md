@@ -1,8 +1,8 @@
 # 6. Remote buttons (TV Buttons)
 
 After step 5, YouTube, Prime Video, Netflix, the gear and the TCL button do nothing, and Stan, Disney+ and the colour
-buttons were never useful. **TV Buttons** (`apks/tv-buttons-2.3.apk`, source in [`tv-buttons/`](../tv-buttons/))
-gives them all a job **without breaking held volume**.
+buttons were never useful. **TV Buttons** (`apks/tv-buttons-2.5.apk`, source in [`tv-buttons/`](../tv-buttons/))
+gives them all a job **without breaking held volume**, and a few small games to play while something's on.
 
 ## Why this needed its own app
 
@@ -50,6 +50,7 @@ changed without root. A tap is one step.
 | TCL | `4020` | TCL Channel input | opened TCL's (disabled) recommendation app |
 | yellow, blue | `KEYCODE_PROG_YELLOW`, `…_BLUE` | camera overlay, channels 1 and 2 ([step 7](07-camera-overlay.md)) | new |
 | red | `KEYCODE_PROG_RED` | "Keep cameras ready" on/off, with a small notice top-right ([step 7](07-camera-overlay.md#instant-opening-keep-cameras-ready)) | new |
+| green | `KEYCODE_PROG_GREEN` | the game picker ([below](#games-on-green)) | new |
 
 All codes were read from a 75C755's Bluetooth remote (every one has scan code 240). Read yours with
 `tools/record_keys.py` (below) before relying on them.
@@ -61,10 +62,36 @@ apps, which ignore them: verified with YouTube playing. For a camera button that
 button. Hiding the key from the app would need key filtering, which breaks held volume (above). We kept the colour
 buttons and accept YouTube's controls.
 
+## Colour buttons on the TV itself
+
+The four colour buttons can be changed without a PC: **App Library → TV Buttons**, the rows at the top. Left/Right
+(or OK) changes a button and it works at once: nothing, any camera, all cameras in turn, instant cameras on/off, the
+game picker, or one game. These choices win over the built-in list and over a pushed `mappings.txt` (below); the
+other buttons always come from the list.
+
+## Games on green
+
+Green opens a small see-through **game picker** in the bottom-left corner, over whatever is on, which keeps playing:
+**Snake**, **Merge** (slide and join numbered tiles), **Mines** (9×9, 10 mines), **Pairs** (16 cards) and **Colour
+copy** (repeat a growing sequence of lights on the colour buttons). Up/Down choose, OK plays, Back steps back
+(game → picker → closed), and green closes everything at once. Each row shows the game's record.
+
+- **Games keep their place** when closed, even across a restart (not Snake, which starts afresh). A dot in the picker
+  marks a game under way; **hold OK** on it for a new game. Mines and Pairs also have a **New game** button under the
+  board: Down from the bottom row, then OK twice.
+- **Held OK** (about half a second): in Mines it places a flag; in Merge it starts a new game (OK alone undoes the
+  last move).
+- **Colour copy** plays on the colour buttons, so while it shows they do nothing else (no cameras); Back closes it.
+- Any game can go straight on a button instead (`game:mines`…, or on the setup screen). **Games** on the setup screen
+  switches them all off.
+- **Cost:** none while a turn-based game waits for a press; Snake running is about 2.5% of one core.
+- Like the other colour-button jobs, green also reaches the app in front before the picker appears (YouTube shows
+  its controls briefly). While a game shows, it takes the arrows, OK and Back, so the app underneath never gets them.
+
 ## Install and enable
 
 ```powershell
-tools\venv\Scripts\python.exe -I tools\b64push.py ..\tcl-tv-kit\apks\tv-buttons-2.3.apk /data/local/tmp/tvbuttons.apk
+tools\venv\Scripts\python.exe -I tools\b64push.py ..\tcl-tv-kit\apks\tv-buttons-2.5.apk /data/local/tmp/tvbuttons.apk
 tools\venv\Scripts\python.exe -I tools\tv.py "pm install -r /data/local/tmp/tvbuttons.apk; rm -f /data/local/tmp/tvbuttons.apk"
 # let TCL start it at boot (without write-settings the grant is lost at the next restart):
 tools\venv\Scripts\python.exe -I tools\tv.py "cmd appops set local.tvbuttons AUTO_START allow; cmd appops set local.tvbuttons APP_AUTO_START allow; appops write-settings"
@@ -108,6 +135,8 @@ Expect `capabilities=0` and `watching the button log for [...]`. Then **press th
    | `camera:<n>` | camera overlay, recorder channel n (toggles) |
    | `camera:<n>,<n>,…` | camera overlay, steps through channels; closes after the last |
    | `cameras_ready` | "Keep cameras ready" on/off, with a small notice |
+   | `games` | the game picker (the same button closes it) |
+   | `game:<id>` | one game straight away: `snake`, `merge`, `mines`, `pairs`, `colours` |
 
 3. **Push it.** TV Buttons picks it up at the next button press, and it **replaces** the built-in list:
 
@@ -117,7 +146,7 @@ Expect `capabilities=0` and `watching the button log for [...]`. Then **press th
    ```
 
    Delete that file to go back to the built-in list. The setup screen (App Library → TV Buttons) says which list is
-   in force.
+   in force; colour buttons set on that screen win over both.
 
 ## The two tricky buttons
 
@@ -160,6 +189,8 @@ it, so a deliberate Back still exits YouTube.
 - **A firmware update could change TCL's key logging.** After every update, press each mapped button once (step 8).
 - **Injected keys aren't proof.** `input keyevent` has no gap between press and release (even with `--duration` on
   this TV), and writing raw events is blocked by SELinux. Test the gear and Back with the real remote.
+  `input keyevent --longpress DPAD_CENTER` does stand in for a held OK in the games, but the real remote is still
+  the proof.
 
 How it is built (classes, log patterns, settings storage): [`tv-buttons/README.md`](../tv-buttons/README.md).
 

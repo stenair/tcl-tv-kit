@@ -21,6 +21,10 @@
 #   camera:<n>               camera overlay: toggle a live picture of recorder channel n
 #   camera:<n>,<n>,...       camera overlay: each press shows the next channel; the press after the last closes
 #   cameras_ready            switch "Keep cameras ready" (instant camera opening) on/off, with a small notice
+#   games                    the game picker: a small menu bottom-left (the same button closes it)
+#   game:<id>                one game straight away: game:snake, game:merge, game:mines, game:pairs, game:colours
+#
+# The four colour buttons can also be set on the TV (App Library -> TV Buttons); those choices win over this file.
 #
 # ---- The 75C755 set-up this kit was built on (= the built-in list) --------------------------------------------
 4141=input:com.tcl.tvinput/.TvPassThroughService/HW15          # Disney+ button -> PlayStation 5 on HDMI 1
@@ -33,6 +37,7 @@ KEYCODE_NOTIFICATION=quick_settings                            # gear -> TCL's q
 KEYCODE_PROG_YELLOW=camera:1                                   # yellow -> camera 1
 KEYCODE_PROG_BLUE=camera:2                                     # blue   -> camera 2
 KEYCODE_PROG_RED=cameras_ready                                 # red    -> "Keep cameras ready" on/off
+KEYCODE_PROG_GREEN=games                                       # green  -> the game picker
 
 # ---- More cameras: examples (uncomment / adapt) -----------------------------------------------------------------
 # Four cameras, one colour button each (the four colour buttons are free on a TV with no antenna):
